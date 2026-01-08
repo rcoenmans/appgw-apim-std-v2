@@ -1,0 +1,6 @@
+# Ignore certificate and key files
+*.crt
+*.key
+*.csr
+*.pfx
+*.cnf
