@@ -54,13 +54,24 @@ The following diagram shows the steps for the message flow during deployment and
 
 3. The Application Gateway Listener is configured to use the TLS certificate from the key vault. This certificate is used by the custom domain that's associated with the Application Gateway endpoint. The Application Gateway uses a user-assigned managed identity to access the key vault and retrieve the TLS certificate.
 
-4. Developers can deploy APIs to App Services or other backend services that are secured with a private endpoint.
+4. A developer can deploy APIs to App Services or other backend services that are secured with a private endpoint.
 
-5. Developers can then publish those APIs to the API Management instance.
+5. A developer or platform engineer can then publish those APIs to the API Management instance.
 
 ### Runtime workflow
 
-1. A client application sends a request to the custom domain associated with the Application Gateway endpoint.
+1. The client application calls the backend web application using its hostname and path. The DNS zone that's associated with the custom domain of the Application Gateway Listener uses an A record to resolve the DNS query with the addres of the Azure Public IP used by the Frontend IP Configuration of the Application Gateway.
+
+2. The request is sent to the Azure Public IP used by the Frontend IP Configuration of the Application Gateway.
+
+3. The Application Gateway performs thw following actions.
+    - The Application Gateway handles TLS termination and communicates with the backend application over HTTPS.
+    - The Azure WAF Policy associated to the Listener is used to run OWASP rules and custom rules against the incoming request and block malicous attacks.
+    - The Application Gateway Backend HTTP Settings are configured to forward the request to API Management via HTTPS on port 443.
+
+4. The Application Gateway Backend Pool forwards the request to API Management using its Private Endpoint.
+
+5. API Management processes the request and forwards it to the corresponding backend web application. The request is sent over a private connection within the virtual network.
 
 ## Deployment
 
@@ -145,7 +156,13 @@ Once the deployment is complete, you can verify the network configuration of Azu
 > [!IMPORTANT]
 > You can only disable public network access for Azure API Management after you have configured a private endpoint for inbound connections.
 
-## Resources
+## Cleanup
+
+To delete all the resources created by this deployment, you can delete the resource group where the resources were deployed. You can do this using the Azure CLI with the following command:
+
+```bash
+az group delete --name <resource-group-name> --yes --no-wait
+```
 
 [^1]: [Integrate an Azure API Management instance with a private virtual network for outbound connections](https://learn.microsoft.com/en-us/azure/api-management/integrate-vnet-outbound)
 [^2]: [Connect privately to API Management by using an inbound private endpoint](https://learn.microsoft.com/en-us/azure/api-management/private-endpoint)
