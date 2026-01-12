@@ -1,6 +1,6 @@
 # Azure API Management Standard v2 Secure Baseline
 
-This reference implementation demonstrates a secure baseline infrastructure architecture for provisioning Azure API Management Standard v2. Specifically this scenario addresses deploying Azure API Management with a private virtual network for outbound connections[^1] and a private endpoint for inbound connections[^2]. This allows secure communication between Azure API Management and other services within the same virtual network, as well as secure access to Azure API Management from on-premises networks or other virtual networks.
+This reference implementation demonstrates a secure baseline infrastructure architecture for provisioning Azure API Management Standard v2. Specifically this scenario addresses deploying Azure API Management with a [private virtual network for outbound connections](https://learn.microsoft.com/en-us/azure/api-management/integrate-vnet-outbound) and a [private endpoint for inbound connections](https://learn.microsoft.com/en-us/azure/api-management/private-endpoint). This allows secure communication between Azure API Management and other services within the same virtual network, as well as secure access to Azure API Management from on-premises networks or other virtual networks.
 
 This is intended to be a starting point for customers who want to deploy Azure API Management in a **cost-effective** and **secure** manner, following best practices for network isolation and access control.
 
@@ -164,5 +164,7 @@ To delete all the resources created by this deployment, you can delete the resou
 az group delete --name <resource-group-name> --yes --no-wait
 ```
 
-[^1]: [Integrate an Azure API Management instance with a private virtual network for outbound connections](https://learn.microsoft.com/en-us/azure/api-management/integrate-vnet-outbound)
-[^2]: [Connect privately to API Management by using an inbound private endpoint](https://learn.microsoft.com/en-us/azure/api-management/private-endpoint)
+## References
+
+- [Integrate an Azure API Management instance with a private virtual network for outbound connections](https://learn.microsoft.com/en-us/azure/api-management/integrate-vnet-outbound)
+- [Connect privately to API Management by using an inbound private endpoint](https://learn.microsoft.com/en-us/azure/api-management/private-endpoint)
