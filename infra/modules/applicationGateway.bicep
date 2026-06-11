@@ -444,7 +444,7 @@ resource wafPolicy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPo
       managedRuleSets: [
         {
           ruleSetType: 'Microsoft_DefaultRuleSet'
-          ruleSetVersion: '2.1'
+          ruleSetVersion: '2.2'
         }
         {
           ruleSetType: 'Microsoft_BotManagerRuleSet'
