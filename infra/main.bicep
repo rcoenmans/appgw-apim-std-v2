@@ -95,12 +95,6 @@ param wafPolicyMaxRequestBodySizeInKb int = 128
 @description('Specifies the whether to allow WAF to check request Body.')
 param wafPolicyRequestBodyCheck bool = true
 
-@description('Specifies the rule set type.')
-param wafPolicyRuleSetType string = 'OWASP'
-
-@description('Specifies the rule set version.')
-param wafPolicyRuleSetVersion string = '3.2'
-
 @description('Specifies the name of the virtual network.')
 param virtualNetworkName string = '${toLower(prefix)}-vnet'
 
@@ -304,8 +298,6 @@ module applicationGateway 'modules/applicationGateway.bicep' = {
     wafPolicyFileUploadLimitInMb: wafPolicyFileUploadLimitInMb
     wafPolicyMaxRequestBodySizeInKb: wafPolicyMaxRequestBodySizeInKb
     wafPolicyRequestBodyCheck: wafPolicyRequestBodyCheck
-    wafPolicyRuleSetType: wafPolicyRuleSetType
-    wafPolicyRuleSetVersion: wafPolicyRuleSetVersion
     workspaceId: workspace.outputs.id
     location: location
     tags: tags
