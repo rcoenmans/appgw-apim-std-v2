@@ -119,8 +119,6 @@ This is the full list of the parameters.
 | wafPolicyFileUploadLimitInMb        | int    | Specifies the maximum file upload size in Mb for the WAF policy. |
 | wafPolicyMaxRequestBodySizeInKb     | int    | Specifies the maximum request body size in Kb for the WAF policy. |
 | wafPolicyRequestBodyCheck           | bool   | Specifies the whether to allow WAF to check request Body. |
-| wafPolicyRuleSetType                | string | Specifies the rule set type. |
-| wafPolicyRuleSetVersion             | string | Specifies the rule set version. |
 | virtualNetworkName                  | string | Specifies the name of the virtual network. |
 | virtualNetworkAddressPrefixes       | string | Specifies the address prefixes of the virtual network. |
 | applicationGatewaySubnetName        | string | Specifies the name of the subnet which contains the Application Gateway. |
