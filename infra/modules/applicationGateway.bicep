@@ -175,12 +175,6 @@ param wafPolicyMaxRequestBodySizeInKb int = 128
 @description('Specifies the whether to allow WAF to check request Body.')
 param wafPolicyRequestBodyCheck bool = true
 
-@description('Specifies the rule set type.')
-param wafPolicyRuleSetType string = 'OWASP'
-
-@description('Specifies the rule set version.')
-param wafPolicyRuleSetVersion string = '3.2'
-
 // Variables
 var diagnosticSettingsName = 'diagnosticSettings'
 var gatewayIPConfigurationName = 'DefaultGatewayIpConfiguration'
@@ -449,8 +443,12 @@ resource wafPolicy 'Microsoft.Network/ApplicationGatewayWebApplicationFirewallPo
     managedRules: {
       managedRuleSets: [
         {
-          ruleSetType: wafPolicyRuleSetType
-          ruleSetVersion: wafPolicyRuleSetVersion
+          ruleSetType: 'Microsoft_DefaultRuleSet'
+          ruleSetVersion: '2.1'
+        }
+        {
+          ruleSetType: 'Microsoft_BotManagerRuleSet'
+          ruleSetVersion: '1.0'
         }
       ]
     }
