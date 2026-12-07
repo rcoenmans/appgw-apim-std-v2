@@ -55,6 +55,27 @@ class InfrastructureInventoryTests(unittest.TestCase):
         self.assertFalse(names - self.input_names, names - self.input_names)
         self.assertTrue({"frontendPorts", "httpListeners", "probes"} <= names)
 
+    def test_gateway_nullable_scalar_defaults(self):
+        gateway = (TERRAFORM / "gateway.tf").read_text(encoding="utf-8")
+        defaults = {
+            "probe.interval": "30",
+            "probe.timeout": "30",
+            "probe.unhealthyThreshold": "3",
+            "probe.pickHostNameFromBackendHttpSettings": "false",
+            "setting.cookieBasedAffinity": '"Disabled"',
+            "setting.pickHostNameFromBackendAddress": "false",
+            "setting.port": "80",
+            "setting.protocol": '"Http"',
+            "setting.probeEnabled": "false",
+            "setting.requestTimeout": "30",
+            "listener.protocol": '"Http"',
+            'listener.protocol == "Https" && listener.requireServerNameIndication': "false",
+            "rule.priority": "1000",
+        }
+        for expression, default in defaults.items():
+            with self.subTest(expression=expression):
+                self.assertIn(f"coalesce(try({expression}, null), {default})", gateway)
+
 
 if __name__ == "__main__":
     unittest.main()

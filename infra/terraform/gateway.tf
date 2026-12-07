@@ -106,10 +106,10 @@ resource "azapi_resource" "gateway" {
           protocol                            = try(probe.protocol, null)
           path                                = try(probe.path, null)
           host                                = try(probe.host, null)
-          interval                            = try(probe.interval, 30)
-          timeout                             = try(probe.timeout, 30)
-          unhealthyThreshold                  = try(probe.unhealthyThreshold, 3)
-          pickHostNameFromBackendHttpSettings = try(probe.pickHostNameFromBackendHttpSettings, false)
+          interval                            = coalesce(try(probe.interval, null), 30)
+          timeout                             = coalesce(try(probe.timeout, null), 30)
+          unhealthyThreshold                  = coalesce(try(probe.unhealthyThreshold, null), 3)
+          pickHostNameFromBackendHttpSettings = coalesce(try(probe.pickHostNameFromBackendHttpSettings, null), false)
           match                               = try(probe.match, null)
         }
       }]
@@ -125,15 +125,15 @@ resource "azapi_resource" "gateway" {
           authenticationCertificates     = try([{ id = "${local.gateway_id}/authenticationCertificates/${setting.authenticationCertificates}" }], null)
           affinityCookieName             = try(setting.affinityCookieName, null)
           connectionDraining             = try(setting.connectionDraining, null)
-          cookieBasedAffinity            = try(setting.cookieBasedAffinity, "Disabled")
+          cookieBasedAffinity            = coalesce(try(setting.cookieBasedAffinity, null), "Disabled")
           hostName                       = try(setting.hostName, null)
           path                           = try(setting.path, null)
-          pickHostNameFromBackendAddress = try(setting.pickHostNameFromBackendAddress, false)
-          port                           = try(setting.port, 80)
-          protocol                       = try(setting.protocol, "Http")
+          pickHostNameFromBackendAddress = coalesce(try(setting.pickHostNameFromBackendAddress, null), false)
+          port                           = coalesce(try(setting.port, null), 80)
+          protocol                       = coalesce(try(setting.protocol, null), "Http")
           probe                          = try({ id = "${local.gateway_id}/probes/${setting.probeName}" }, null)
-          probeEnabled                   = try(setting.probeEnabled, false)
-          requestTimeout                 = try(setting.requestTimeout, 30)
+          probeEnabled                   = coalesce(try(setting.probeEnabled, null), false)
+          requestTimeout                 = coalesce(try(setting.requestTimeout, null), 30)
           trustedRootCertificates        = try([{ id = "${local.gateway_id}/trustedRootCertificates/${setting.trustedRootCertificate}" }], null)
         }
       }]
@@ -142,11 +142,11 @@ resource "azapi_resource" "gateway" {
         properties = {
           frontendIPConfiguration     = { id = "${local.gateway_id}/frontendIPConfigurations/${local.frontend_name}" }
           frontendPort                = { id = "${local.gateway_id}/frontendPorts/${listener.frontendPort}" }
-          protocol                    = try(listener.protocol, "Http")
+          protocol                    = coalesce(try(listener.protocol, null), "Http")
           sslCertificate              = try({ id = "${local.gateway_id}/sslCertificates/${listener.sslCertificate}" }, null)
           hostNames                   = try(listener.hostNames, null)
           hostName                    = try(listener.hostName, null)
-          requireServerNameIndication = try(listener.protocol == "Https" && listener.requireServerNameIndication, false)
+          requireServerNameIndication = coalesce(try(listener.protocol == "Https" && listener.requireServerNameIndication, null), false)
           firewallPolicy              = try(listener.firewallPolicy == "Enabled", false) ? { id = azapi_resource.waf.id } : null
         }
       }]
@@ -154,7 +154,7 @@ resource "azapi_resource" "gateway" {
         name = rule.name
         properties = {
           ruleType              = rule.ruleType
-          priority              = try(rule.priority, 1000)
+          priority              = coalesce(try(rule.priority, null), 1000)
           httpListener          = try({ id = "${local.gateway_id}/httpListeners/${rule.listener}" }, null)
           backendAddressPool    = try({ id = "${local.gateway_id}/backendAddressPools/${rule.backendPool}" }, null)
           backendHttpSettings   = try({ id = "${local.gateway_id}/backendHttpSettingsCollection/${rule.backendHttpSettings}" }, null)
