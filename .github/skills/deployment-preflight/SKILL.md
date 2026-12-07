@@ -7,7 +7,7 @@ description: Check this Bicep repository before an Azure deployment without depl
 
 ## 1. Establish scope
 
-Read `.github/copilot-instructions.md`, `infra/deploy.sh`, `infra/main.bicep`, `infra/main.bicepparam`, and the README deployment prerequisites.
+Read `.github/copilot-instructions.md` and the README deployment prerequisites. Confirm the chosen deployment tool. For Bicep, read `infra/bicep/deploy.sh`, `infra/bicep/main.bicep`, and `infra/bicep/main.bicepparam`. For Terraform, follow `terraform-change` and `infra/terraform/README.md`: check state ownership, run fmt/init-without-backend/validate when tools and provider downloads are available, and obtain an agreed Azure scope before planning. Never run both tools on the same environment without a migration plan. The Bicep-specific steps below do not substitute for Terraform validation.
 
 Clarify whether the user wants local checks only or also Azure-side validation. Before Azure operations, confirm the intended tenant/subscription, resource group, location, resource names, and permission to inspect the relevant resources. Do not select or change subscriptions automatically.
 
@@ -18,8 +18,8 @@ From the repository root, check installed tools without installing or upgrading 
 ```bash
 az version
 az bicep version
-bash -n infra/deploy.sh
-az bicep build --file infra/main.bicep --stdout > /dev/null
+bash -n infra/bicep/deploy.sh
+az bicep build --file infra/bicep/main.bicep --stdout > /dev/null
 git diff --check
 ```
 
@@ -40,6 +40,6 @@ Only with an agreed scope, inspect account context and prerequisites. Use direct
 
 ## 4. Stop before deployment
 
-**Never execute `infra/deploy.sh` as a preflight check.** It may create a resource group and runs `az deployment group create` after its preview. Its validation flags are not a dry-run guarantee.
+**Never execute `infra/bicep/deploy.sh` as a preflight check.** It may create a resource group and runs `az deployment group create` after its preview. Its validation flags are not a dry-run guarantee.
 
 Report passed, failed, and skipped checks; outstanding prerequisites; expected cost/security impacts; and the what-if summary if one was obtained. Request separate explicit approval before resource creation, deployment, deletion, or role changes. Do not proceed automatically after a successful what-if.

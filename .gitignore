@@ -4,3 +4,27 @@
 *.csr
 *.pfx
 *.cnf
+
+# Terraform: local state, credentials/configuration, downloaded providers and plans
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.tfplan.*
+tfplan
+tfplan.*
+crash.log
+crash.*.log
+*.tfbackend
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# Keep .terraform.lock.hcl tracked after successful initialization.
+# *.tfvars.example is intentionally not ignored.
+
+# Python test bytecode
+__pycache__/
+*.pyc

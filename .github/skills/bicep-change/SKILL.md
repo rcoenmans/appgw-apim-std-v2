@@ -8,7 +8,7 @@ description: Make coordinated changes to this repository's Bicep modules, parame
 ## Preparation
 
 1. Read `.github/copilot-instructions.md` at the repository root.
-2. Read `infra/main.bicep`, the affected modules, `infra/main.bicepparam`, and relevant README sections. For script changes, also read `infra/deploy.sh`.
+2. Read `infra/bicep/main.bicep`, the affected modules, `infra/bicep/main.bicepparam`, and relevant README sections. For script changes, also read `infra/bicep/deploy.sh`. Review `infra/terraform/README.md` for parity implications.
 3. Trace each affected value from sample parameters or script overrides through the main template into its module. Identify affected outputs and dependencies.
 4. Check current Microsoft Learn documentation for resource-schema, API-version, SKU, and regional support when changing service capabilities. Do not copy classic APIM networking assumptions into Standard v2 without verification. If documentation cannot be checked, state that limitation.
 
@@ -26,8 +26,8 @@ description: Make coordinated changes to this repository's Bicep modules, parame
 Run from the repository root, when the tools are available:
 
 ```bash
-az bicep build --file infra/main.bicep --stdout > /dev/null
-bash -n infra/deploy.sh
+az bicep build --file infra/bicep/main.bicep --stdout > /dev/null
+bash -n infra/bicep/deploy.sh
 git diff --check
 ```
 
