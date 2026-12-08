@@ -1,0 +1,52 @@
+subscription_id     = "<your-subscription-id>"
+resource_group_name = "<your-existing-resource-group>"
+prefix              = "<your-prefix>"
+# location = "westeurope" # Defaults to the resource group's location.
+
+keyVaultName              = "<your-key-vault-name>"
+keyVaultResourceGroupName = "<your-key-vault-resource-group>"
+keyVaultCertificateName   = "<your-certificate-name>"
+apiManagementPublisherEmail = "<your-publisher-email>"
+apiManagementPublisherName  = "<your-publisher-name>"
+
+# Optional. Grants Key Vault Administrator to this USER, not the managed identities.
+# userId = "<user-object-id>"
+
+backendAddressPoolName = "DefaultBackendAddressPool"
+frontendPorts = [{ name = "HttpFrontendPort", port = 443 }]
+httpListeners = [{
+  name           = "DefaultHttpListener"
+  protocol       = "Https"
+  frontendPort   = "HttpFrontendPort"
+  sslCertificate = "<your-certificate-name>" # Must match keyVaultCertificateName.
+  hostNames      = ["<your-custom-domain>"]
+  firewallPolicy = "Enabled"
+}]
+requestRoutingRules = [{
+  name                = "DefaultRequestRoutingRule"
+  ruleType            = "Basic"
+  priority            = 1000
+  listener            = "DefaultHttpListener"
+  backendPool         = "DefaultBackendAddressPool"
+  backendHttpSettings = "DefaultBackendHttpSettings"
+}]
+backendHttpSettings = [{
+  name                           = "DefaultBackendHttpSettings"
+  port                           = 443
+  protocol                       = "Https"
+  cookieBasedAffinity            = "Disabled"
+  probeName                      = "DefaultProbe"
+  probeEnabled                   = true
+  pickHostNameFromBackendAddress = true
+  requestTimeout                 = 300
+}]
+probes = [{
+  name                                = "DefaultProbe"
+  protocol                            = "Https"
+  path                                = "/status-0123456789abcdef"
+  interval                            = 30
+  timeout                             = 30
+  unhealthyThreshold                  = 3
+  pickHostNameFromBackendHttpSettings = true
+  match                               = { statusCodes = ["200-399"] }
+}]

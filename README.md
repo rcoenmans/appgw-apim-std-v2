@@ -1,5 +1,7 @@
 # Azure API Management Standard v2 Secure Baseline
 
+Choose either **[Bicep](#bicep-deployment)** (`infra/bicep/`) or **[Terraform](#terraform-deployment)** (`infra/terraform/`) to deploy the same reference architecture. Use one tool per environment; these are alternative deployments, not steps to run together.
+
 This reference implementation demonstrates a secure baseline infrastructure architecture for provisioning Azure API Management Standard v2. Specifically this scenario addresses deploying Azure API Management with a [private virtual network for outbound connections](https://learn.microsoft.com/en-us/azure/api-management/integrate-vnet-outbound) and a [private endpoint for inbound connections](https://learn.microsoft.com/en-us/azure/api-management/private-endpoint). This allows secure communication between Azure API Management and other services within the same virtual network, as well as secure access to Azure API Management from on-premises networks or other virtual networks.
 
 This is intended to be a starting point for customers who want to deploy Azure API Management in a **cost-effective** and **secure** manner, following best practices for network isolation and access control.
@@ -75,7 +77,30 @@ The following diagram shows the steps for the message flow during deployment and
 
 ## Deployment
 
-You can deploy the Bicep modules in the `infra` folder using the `deploy.sh` Bash script in the same folder. Specify a value for the following parameters in the `deploy.sh` script and `main.bicepparam` parameter files before deploying the Bicep modules.
+```text
+infra/
+├── bicep/                 # Existing Bicep implementation
+│   ├── deploy.sh
+│   ├── main.bicep
+│   ├── main.bicepparam
+│   └── modules/
+└── terraform/             # Terraform implementation using Azure AzAPI
+    ├── versions.tf
+    ├── variables.tf
+    ├── main.tf
+    ├── network.tf
+    ├── gateway.tf
+    ├── outputs.tf
+    └── terraform.tfvars.example
+```
+
+Both options require the existing Key Vault and TLS certificate described above. Review the [Terraform guide](infra/terraform/README.md) for resource parity, deliberate differences, state management, and validation limitations. The Bicep extension prerequisite applies only to the Bicep option; Terraform requires Terraform CLI instead.
+
+> **Do not run both options against the same resources.** Terraform is not an automatic migration path for an existing Bicep deployment. Import and state/ownership planning are required before changing tools.
+
+### Bicep deployment
+
+You can deploy the Bicep modules in the `infra/bicep` folder using the `deploy.sh` Bash script in the same folder. Specify a value for the following parameters in the `deploy.sh` script and `main.bicepparam` parameter files before deploying the Bicep modules.
 
 - `prefix`: A prefix for the resource names.
 - `apimName`: The globally unique name of the API Management instance.
@@ -144,8 +169,11 @@ For more information, see [Create parameters files for Bicep deployment](https:/
 Once you have set the parameters, you can run the `deploy.sh` script to deploy the Bicep modules.
 
 ```bash
+cd infra/bicep
 ./deploy.sh
 ```
+
+The script can create a resource group and proceeds from validation/what-if to an actual deployment. It is not a dry-run command.
 
 Once the deployment is complete, you can verify the network configuration of Azure API Management in the Azure portal.
 
@@ -154,9 +182,31 @@ Once the deployment is complete, you can verify the network configuration of Azu
 > [!IMPORTANT]
 > You can only disable public network access for Azure API Management after you have configured a private endpoint for inbound connections.
 
+### Terraform deployment
+
+See [the full Terraform deployment guide](infra/terraform/README.md). From the repository root:
+
+```bash
+cd infra/terraform
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars with your subscription, an existing deployment resource
+# group, Key Vault details, certificate name (in both places), and custom hostname.
+az login
+terraform init
+terraform fmt -check
+terraform validate
+terraform plan -out=tfplan
+# Review the plan before provisioning billable resources or changing RBAC.
+terraform apply tfplan
+```
+
+Terraform uses an existing deployment resource group and Key Vault, and manages the resources inside the group plus scoped Key Vault role assignments. APIM public network access remains enabled in both baseline implementations. Private-only ingress requires a separately reviewed, staged change after private endpoint configuration.
+
 ## Cleanup
 
-To delete all the resources created by this deployment, you can delete the resource group where the resources were deployed. You can do this using the Azure CLI with the following command:
+For Terraform, review `terraform plan -destroy` and use `terraform destroy` from `infra/terraform` with the same configuration, backend, and workspace used to deploy. Terraform also removes its role assignments on the existing Key Vault, but does not delete the vault or the pre-existing deployment resource group. Do not delete the resource group manually and leave Terraform state unmanaged.
+
+For Bicep, to delete all the resources created by this deployment, you can delete the resource group where the resources were deployed. You can do this using the Azure CLI with the following command:
 
 ```bash
 az group delete --name <resource-group-name> --yes --no-wait

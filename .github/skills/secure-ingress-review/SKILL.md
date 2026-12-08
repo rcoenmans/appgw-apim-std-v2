@@ -7,7 +7,7 @@ description: Review the Application Gateway WAF v2 to APIM Standard v2 ingress a
 
 ## Scope
 
-Read `.github/copilot-instructions.md`, `README.md`, `infra/main.bicep`, `infra/main.bicepparam`, and the modules relevant to the request. Review source code first; do not query or change live Azure resources without an agreed scope.
+Read `.github/copilot-instructions.md`, `README.md`, `infra/bicep/main.bicep`, `infra/bicep/main.bicepparam`, and the modules relevant to the request. For Terraform changes, also trace `infra/terraform/main.tf`, `network.tf`, `gateway.tf`, and `terraform.tfvars.example` and consult its README's deliberate differences. Review source code first; do not query or change live Azure resources without an agreed scope.
 
 ## Trace the request path
 
@@ -20,7 +20,7 @@ Read `.github/copilot-instructions.md`, `README.md`, `infra/main.bicep`, `infra/
 
 ## Repository-specific cautions
 
-- APIM public network access defaults to `Enabled`; `main.bicep` does not currently expose the module's public-access parameter. Explain this gap rather than assuming private-only ingress is enforced.
+- APIM public network access is `Enabled` in both baselines; `main.bicep` does not currently expose the module's public-access parameter, and Terraform sets it explicitly. Explain this gap rather than assuming private-only ingress is enforced.
 - Disable APIM public access only through a supported staged workflow after private endpoint configuration. Validate current service behavior with Microsoft Learn before proposing sequencing changes.
 - The Key Vault module grants Secrets User to managed identities and can grant Key Vault Administrator to the deploying user. Identify both scope and principal in privilege findings.
 - The presence of several allowed APIM SKUs does not establish that each supports this deployment's networking settings.
